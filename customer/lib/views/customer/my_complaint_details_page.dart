@@ -42,6 +42,18 @@ class _MyComplaintDetailsPageState extends State<MyComplaintDetailsPage> {
           _title,
           style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
         ),
+        centerTitle: false,
+        actions: [
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 16),
+            child: Center(
+              child: Text(
+                'رقم الشكوى: ${MyComplaintsController.complaintReference(widget.complaint.orderId)}',
+                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ),
+        ],
       ),
       body: StreamBuilder<Complaint?>(
         stream: _stream,
@@ -201,7 +213,7 @@ class _StatusCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFFE6F4EA),
+                color: const Color(0xFFE3F0FD),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const Row(
@@ -209,7 +221,7 @@ class _StatusCard extends StatelessWidget {
                   Icon(
                     Icons.card_giftcard_rounded,
                     size: 20,
-                    color: AppStatusColors.success,
+                    color: Color(0xFF1565C0),
                   ),
                   SizedBox(width: 8),
                   Expanded(
@@ -218,7 +230,7 @@ class _StatusCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w700,
-                        color: AppStatusColors.success,
+                        color: Color(0xFF1565C0),
                       ),
                     ),
                   ),
