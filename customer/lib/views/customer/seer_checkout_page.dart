@@ -25,7 +25,7 @@ class SeerCheckoutPage extends StatefulWidget {
 class _SeerCheckoutPageState extends State<SeerCheckoutPage> {
   static const _publishableKey = String.fromEnvironment(
     'MOYASAR_PK_TEST',
-    defaultValue: 'pk_test_paVB4ZvxTKmWPNMD1Di8fesCq2vaZu36z7RqiVD1pk_test_paVB4ZvxTKmWPNMD1Di8fesCq2vaZu36z7RqiVD1',
+    defaultValue: 'pk_test_paVB4ZvxTKmWPNMD1Di8fesCq2vaZu36z7RqiVD1',
   );
 
   final _api = SeerPaymentsApi();
