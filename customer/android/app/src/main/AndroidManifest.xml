@@ -11,6 +11,7 @@
         android:label="Seer"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <meta-data android:name="spay_sdk_api_level" android:value="2.22" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

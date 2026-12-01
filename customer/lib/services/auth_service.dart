@@ -70,7 +70,9 @@ class AuthService {
       }
       if (doc.data()?['isSuspended'] == true) {
         await _auth.signOut();
-        throw AuthException('تم إيقاف حسابك من قبل الإدارة. للتواصل مع دعم سير: ss222a@icloud.com');
+        throw AuthException(
+          'تم إيقاف حسابك من قبل الإدارة. للتواصل مع دعم سير: ss222a@icloud.com',
+        );
       }
 
       return user;
@@ -86,17 +88,20 @@ class AuthService {
     await _auth.signOut();
   }
 
-  /// Sends a password reset link to the user's email.
+  /// SEER auth recovery fix (sandbox-aware): password reset does not list
+  /// customer documents. The customer list must remain private in Firestore.
   Future<void> sendPasswordResetEmail(String email) async {
+    // Local checkout tests use a seeded, verified account; no real reset email.
+    if (kDebugMode &&
+        const bool.fromEnvironment(
+          'SEER_DEMO_EMULATORS',
+          defaultValue: false,
+        )) {
+      throw AuthException(
+        'هذا وضع اختبار محلي. استخدم حساب التجربة الموجود في تعليمات التشغيل.',
+      );
+    }
     try {
-      /** Confirm that the email belongs to this app before sending its reset link. */
-      final profiles = await _firestore.collection('customers')
-          .where('email', isEqualTo: email.trim())
-          .limit(1)
-          .get(const GetOptions(source: Source.server));
-      if (profiles.docs.isEmpty) {
-        throw AuthException('هذا البريد ليس لحساب العميل. يرجى استخدام التطبيق المخصص لهذا الحساب.');
-      }
       await _auth.sendPasswordResetEmail(
         email: email.trim(),
         actionCodeSettings: ActionCodeSettings(
@@ -108,6 +113,10 @@ class AuthService {
       );
     } on FirebaseAuthException catch (e) {
       throw AuthException(_mapError(e.code));
+    } catch (_) {
+      throw AuthException(
+        'تعذر إرسال رابط إعادة التعيين حاليًا. حاول مرة أخرى.',
+      );
     }
   }
 

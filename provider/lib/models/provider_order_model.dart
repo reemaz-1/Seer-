@@ -93,16 +93,21 @@ class ProviderOrderModel {
       final orderSnapshot = await transaction.get(ref);
       final providerSnapshot = await transaction.get(providerRef);
       final data = orderSnapshot.data();
-      if (data == null || data['status'] != OrderStatus.scheduledAccepted ||
-          data['providerId'] != providerId || !providerSnapshot.exists) {
+      if (data == null ||
+          data['status'] != OrderStatus.scheduledAccepted ||
+          data['providerId'] != providerId ||
+          !providerSnapshot.exists) {
         throw StateError('الحجز لم يعد متاحًا');
       }
       final scheduled = (data['scheduledAt'] as Timestamp?)?.toDate();
       if (scheduled == null ||
-          DateTime.now().isBefore(scheduled.subtract(const Duration(hours: 12)))) {
+          DateTime.now().isBefore(
+            scheduled.subtract(const Duration(hours: 12)),
+          )) {
         throw StateError('يمكن بدء التوجه قبل الموعد بـ12 ساعة');
       }
-      final activeId = (providerSnapshot.data()?['activeOrderId'] as String?) ?? '';
+      final activeId =
+          (providerSnapshot.data()?['activeOrderId'] as String?) ?? '';
       if (activeId.isNotEmpty && activeId != orderId) {
         final activeSnapshot = await transaction.get(_orders.doc(activeId));
         if (activeSnapshot.data()?['providerId'] == providerId &&
@@ -110,8 +115,13 @@ class ProviderOrderModel {
           throw StateError('لديك طلب آخر قيد التنفيذ');
         }
       }
-      OrderStatusNotification.write(transaction, _firestore, orderId, data,
-          OrderStatus.onTheWay);
+      OrderStatusNotification.write(
+        transaction,
+        _firestore,
+        orderId,
+        data,
+        OrderStatus.onTheWay,
+      );
       transaction.update(providerRef, {'activeOrderId': orderId});
       transaction.update(ref, {
         'status': OrderStatus.onTheWay,
@@ -120,19 +130,21 @@ class ProviderOrderModel {
     });
   }
 
-  /// Completes the order and confirms the payment in one step (#44, #46),
-  /// so an order can never be completed with the payment left unconfirmed.
-  Future<void> completeWithPayment({
-    required String orderId,
-    required num? amount,
-  }) async {
+  /// Completes the service without claiming that a payment was received (#44).
+  /// Payment status is owned by a separate verified payment backend.
+  Future<void> completeOrder({required String orderId}) async {
     final ref = _orders.doc(orderId);
     await _firestore.runTransaction((transaction) async {
       final snapshot = await transaction.get(ref);
       if (snapshot.data()?['status'] != OrderStatus.inProgress) {
         throw StateError('Order is no longer ${OrderStatus.inProgress}');
       }
-      final providerId = (snapshot.data()?['providerId'] as String?) ?? '';
+      final data = snapshot.data()!;
+      final amount = data['price'] ?? data['estimatedPrice'];
+      if (amount is! num || !amount.isFinite || amount < 0) {
+        throw StateError('Order price is unavailable');
+      }
+      final providerId = (data['providerId'] as String?) ?? '';
       final providerRef = _firestore.collection('providers').doc(providerId);
       final providerSnapshot = providerId.isEmpty
           ? null
@@ -145,18 +157,24 @@ class ProviderOrderModel {
         OrderStatus.completed,
       );
       final appointment = snapshot.data()?['scheduledAt'];
-      if (appointment is Timestamp && providerSnapshot != null) {
-        transaction.update(providerRef, {
-          'scheduledReservationTimes': FieldValue.arrayRemove([appointment]),
-        });
-      }
-      if (providerSnapshot?.data()?['activeOrderId'] == orderId) {
-        transaction.update(providerRef, {'activeOrderId': FieldValue.delete()});
+      if (providerSnapshot != null) {
+        final providerUpdates = <String, dynamic>{};
+        if (appointment is Timestamp) {
+          providerUpdates['scheduledReservationTimes'] =
+              FieldValue.arrayRemove([appointment]);
+          providerUpdates['lastScheduledOrderId'] = orderId;
+        }
+        if (providerSnapshot.data()?['activeOrderId'] == orderId) {
+          providerUpdates['activeOrderId'] = FieldValue.delete();
+        }
+        if (providerUpdates.isNotEmpty) {
+          transaction.update(providerRef, providerUpdates);
+        }
       }
       transaction.update(ref, {
         'status': OrderStatus.completed,
-        'paymentConfirmed': true,
-        'finalPrice': amount,
+        // For historical orders only; new orders retain their single price.
+        if (!data.containsKey('price')) 'finalPrice': amount,
         'completedAt': FieldValue.serverTimestamp(),
         // The day as text (e.g. 2026-10-05) lets "today's orders" be counted
         // with equality filters only, which needs no composite index.
@@ -165,15 +183,24 @@ class ProviderOrderModel {
     });
   }
 
-  /// Net earnings (#36): the total paid on this provider's completed
-  /// orders, added up by Firestore without downloading the orders.
+  /// Sums the canonical amount ONCE for each completed order.
+  /// Old orders can store both price and finalPrice, and combining two
+  /// aggregate totals would accidentally count them twice. A future
+  /// migration can backfill a single immutable field for scale.
   Future<double> sumEarnings(String providerId) async {
-    final result = await _orders
+    final snapshot = await _orders
         .where('providerId', isEqualTo: providerId)
         .where('status', isEqualTo: OrderStatus.completed)
-        .aggregate(sum('finalPrice'))
         .get();
-    return result.getSum('finalPrice') ?? 0;
+    var total = 0.0;
+    for (final doc in snapshot.docs) {
+      final data = doc.data();
+      final amount = data['price'] ?? data['finalPrice'] ?? data['estimatedPrice'];
+      if (amount is num && amount.isFinite && amount >= 0) {
+        total += amount.toDouble();
+      }
+    }
+    return total;
   }
 
   /// Number of orders this provider completed today (#36).

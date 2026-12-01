@@ -266,18 +266,10 @@ class RequestInformation extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Text(
-          '${towing ? 'السعر الأساسي' : 'السعر التقديري'}: '
-          '${OrderFormat.price(order.estimatedPrice)}',
+          'السعر: '
+          '${OrderFormat.price(order.price)}',
           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
-        if (towing)
-          const Padding(
-            padding: EdgeInsets.only(top: 4),
-            child: Text(
-              'لا يشمل رسوم المسافة، وليس السعر النهائي.',
-              style: TextStyle(color: CustomerColors.secondaryText),
-            ),
-          ),
         const SizedBox(height: 12),
         Text(
           '${OrderFormat.date(order.createdAt)} · ${OrderFormat.time(order.createdAt)}',
@@ -383,7 +375,7 @@ class RequestInformation extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      towing ? 'السعر الأساسي' : 'السعر التقديري',
+                      'السعر',
                       style: const TextStyle(
                         fontSize: 13,
                         color: Color(0xFF4B5563),
@@ -393,7 +385,7 @@ class RequestInformation extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      OrderFormat.price(order.estimatedPrice),
+                      OrderFormat.price(order.price),
                       textAlign: TextAlign.left,
                       style: const TextStyle(
                         fontSize: 17,
@@ -404,16 +396,6 @@ class RequestInformation extends StatelessWidget {
                   ),
                 ],
               ),
-              if (towing) ...[
-                const SizedBox(height: 8),
-                const Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    'لا يشمل رسوم المسافة، وليس السعر النهائي.',
-                    style: TextStyle(fontSize: 12, color: Color(0xFF4B5563)),
-                  ),
-                ),
-              ],
               const Divider(height: 28, color: CustomerColors.cardBorder),
               _infoLine(
                 'تاريخ الطلب',

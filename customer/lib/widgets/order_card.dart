@@ -138,7 +138,7 @@ class OrderCard extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 56),
             child: Text(
-              OrderFormat.price(order.finalPrice ?? order.estimatedPrice),
+              order.usedFreeWash ? 'مجانًا' : OrderFormat.price(order.price),
               style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,

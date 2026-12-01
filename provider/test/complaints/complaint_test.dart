@@ -25,7 +25,6 @@ ServiceOrder finishedOrder({
       'customerName': 'سارة',
       'customerPhone': '0500000000',
       'finalPrice': 150,
-      'paymentConfirmed': status == OrderStatus.completed,
       'acceptedAt': Timestamp.fromDate(now.add(const Duration(minutes: 1))),
       'completedAt': Timestamp.fromDate(now.add(const Duration(hours: 1))),
     },

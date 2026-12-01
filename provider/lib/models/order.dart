@@ -47,14 +47,17 @@ class ServiceOrder {
     required this.serviceOptionLabel,
     required this.serviceBranch,
     required this.note,
-    required this.estimatedPrice,
+    num? price,
+    num? estimatedPrice, // Source compatibility; new orders use price.
+
     required this.status,
     this.customerName = '',
     this.customerPhone = '',
     this.providerPhone = '',
     this.chatUnreadCustomer = 0,
     this.chatUnreadProvider = 0,
-    this.finalPrice,
+    num? finalPrice, // Source compatibility; historical documents only.
+
     this.createdAt,
     this.acceptedAt,
     this.pickupLocation,
@@ -62,12 +65,13 @@ class ServiceOrder {
     this.providerId,
     this.candidateProviderIds = const [],
     this.rejectedBy = const [],
-    this.paymentConfirmed = false,
     this.expiresAt,
     this.completedAt,
     this.cancelledAt,
+    this.usedFreeWash = false,
     this.scheduledAt,
-  });
+    this.paymentStatus = '', // Server-controlled payment confirmation.
+  }) : price = price ?? finalPrice ?? estimatedPrice;
 
   final String id;
   final String customerId;
@@ -86,6 +90,7 @@ class ServiceOrder {
   /// Chat messages the provider has not read yet.
   final int chatUnreadProvider;
 
+
   // Vehicle (#14)
   final String vehicleId;
   final String vehicleTitle; // "تويوتا كامري 2022"
@@ -103,12 +108,14 @@ class ServiceOrder {
   /// The customer's note (#23). Empty when none was written.
   final String note;
 
-  /// What the customer was shown before confirming (#17), in riyals.
-  /// null when this service has no price in lookup_data yet.
-  final num? estimatedPrice;
+  /// The single price accepted for this order in Saudi riyals.
+  /// Historical records fall back to their existing stored amounts.
+  final num? price;
 
-  /// TODO(#46): what was actually collected, set by the provider at the end.
-  final num? finalPrice;
+  /// Compatibility accessors for unchanged modules in the existing app.
+  /// Neither field is written to new Firestore orders.
+  num? get estimatedPrice => price;
+  num? get finalPrice => price;
 
   final String status;
   final DateTime? createdAt;
@@ -133,9 +140,6 @@ class ServiceOrder {
   /// Providers who declined it, so it disappears from their list only.
   final List<String> rejectedBy;
 
-  /// Set to true by the provider app when it confirms the customer paid
-  /// (#46). Always false when the order is created.
-  final bool paymentConfirmed;
 
   /// When a 'pending' order stops waiting for a provider: createdAt plus
   /// two minutes (#21, #39). Used for the automatic cancellation.
@@ -147,8 +151,13 @@ class ServiceOrder {
   /// Set by the customer app when the customer cancels the order (#20).
   final DateTime? cancelledAt;
 
+  /// True when the customer paid for this car wash with a free wash from the
+  /// loyalty card or a complaint compensation (#67).
+  final bool usedFreeWash;
   /// Requested provider arrival time (local selection stored as Firestore timestamp).
   final DateTime? scheduledAt;
+  /// Only the payment backend can mark this paid; it is not an order status.
+  final String paymentStatus;
   bool get isScheduled => scheduledAt != null;
 
   /// Parses document [id] and Firestore [map]; returns a typed order snapshot.
@@ -160,7 +169,7 @@ class ServiceOrder {
       customerPhone: (map['customerPhone'] ?? '') as String,
       providerPhone: (map['providerPhone'] ?? '') as String,
       chatUnreadCustomer: ((map['chatUnreadCustomer'] ?? 0) as num).toInt(),
-      chatUnreadProvider: ((map['chatUnreadProvider'] ?? 0) as num).toInt(),   
+      chatUnreadProvider: ((map['chatUnreadProvider'] ?? 0) as num).toInt(),
       vehicleId: (map['vehicleId'] ?? '') as String,
       vehicleTitle: (map['vehicleTitle'] ?? '') as String,
       vehicleColor: (map['vehicleColor'] ?? '').toString(),
@@ -172,8 +181,7 @@ class ServiceOrder {
       serviceOptionLabel: (map['serviceOptionLabel'] ?? '') as String,
       serviceBranch: (map['serviceBranch'] ?? '') as String,
       note: (map['note'] ?? '') as String,
-      estimatedPrice: map['estimatedPrice'] as num?,
-      finalPrice: map['finalPrice'] as num?,
+      price: (map['price'] ?? map['finalPrice'] ?? map['estimatedPrice']) as num?,
       status: (map['status'] ?? OrderStatus.pending) as String,
       createdAt: (map['createdAt'] as Timestamp?)?.toDate(),
       acceptedAt: (map['acceptedAt'] as Timestamp?)?.toDate(),
@@ -184,11 +192,12 @@ class ServiceOrder {
         (map['candidateProviderIds'] ?? const []) as List,
       ),
       rejectedBy: List<String>.from((map['rejectedBy'] ?? const []) as List),
-      paymentConfirmed: map['paymentConfirmed'] == true,
       expiresAt: (map['expiresAt'] as Timestamp?)?.toDate(),
       completedAt: (map['completedAt'] as Timestamp?)?.toDate(),
       cancelledAt: (map['cancelledAt'] as Timestamp?)?.toDate(),
+      usedFreeWash: map['usedFreeWash'] == true,
       scheduledAt: (map['scheduledAt'] as Timestamp?)?.toDate(),
+      paymentStatus: (map['paymentStatus'] ?? '').toString(),
     );
   }
 
@@ -211,15 +220,15 @@ class ServiceOrder {
       'serviceOptionLabel': serviceOptionLabel,
       'serviceBranch': serviceBranch,
       'note': note,
-      'estimatedPrice': estimatedPrice,
-      'finalPrice': finalPrice,
+      'price': price,
       'status': status,
       'pickupLocation': pickupLocation,
       'dropoffLocation': dropoffLocation,
       'providerId': providerId,
       'candidateProviderIds': candidateProviderIds,
       'rejectedBy': rejectedBy,
-      'paymentConfirmed': paymentConfirmed,
+      // Written only when used, so older orders and rules stay unchanged.
+      if (usedFreeWash) 'usedFreeWash': true,
       if (scheduledAt != null) 'scheduledAt': Timestamp.fromDate(scheduledAt!),
     };
   }
@@ -250,7 +259,6 @@ class OrderModel {
       'createdAt': FieldValue.serverTimestamp(),
       if (!order.isScheduled)
         'expiresAt': Timestamp.fromDate(DateTime.now().add(responseWindow)),
-      'paymentConfirmed': false,
     });
     return ref.id;
   }

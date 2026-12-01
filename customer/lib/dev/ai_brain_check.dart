@@ -159,7 +159,7 @@ class _AiBrainCheckPageState extends State<_AiBrainCheckPage> {
               _addEvent('🧾 ملخص ${summary.id}\n'
                   'المركبة: ${summary.vehicle.title}\n'
                   'الخدمة: ${summary.categoryLabel} ← ${summary.optionLabel}\n'
-                  'السعر التقديري: ${summary.estimatedPrice ?? '—'} ريال'
+                  'السعر: ${summary.estimatedPrice ?? '—'} ريال'
                   '${summary.priceDependsOnDistance ? ' + حسب المسافة' : ''}\n'
                   'ملاحظة: ${summary.note.isEmpty ? '—' : summary.note}\n'
                   '${_locationText(summary)}');

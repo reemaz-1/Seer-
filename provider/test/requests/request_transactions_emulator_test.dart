@@ -819,19 +819,15 @@ void main() {
           from: 'arrived',
           to: 'inProgress',
         );
-        await active.completeWithPayment(orderId: id, amount: 150);
+        await active.completeOrder(orderId: id);
         expect(await active.sumEarnings(first.uid), greaterThanOrEqualTo(150));
         expect(
           await active.countCompletedToday(first.uid),
           greaterThanOrEqualTo(1),
         );
         expect(
-          (await customer.db
-                  .doc('orders/$id')
-                  .snapshots()
-                  .firstWhere((o) => o.data()?['status'] == 'completed'))
-              .data()!['paymentConfirmed'],
-          isTrue,
+          (await customer.db.doc('orders/$id').get()).data()!['status'],
+          'completed',
         );
         await expectLater(
           customer.db.doc('orders/$id').update({'status': 'pending'}),

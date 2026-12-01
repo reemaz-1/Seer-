@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../widgets/seer_order_payment_card.dart';
+
 import '../../controllers/customer_orders_controller.dart';
 import '../../models/customer_orders_model.dart';
 import '../../models/order.dart';
@@ -14,7 +16,9 @@ import '../../widgets/location_card.dart';
 import '../../controllers/address_controller.dart';
 import '../../widgets/plate_number_view.dart';
 import '../../widgets/customer_order_tracking_map.dart';
+
 import 'package:url_launcher/url_launcher.dart';
+
 import '../../widgets/app_snackbar.dart';
 import '../../controllers/order_chat_controller.dart';
 import '../../models/order_message.dart';
@@ -191,8 +195,7 @@ class _OrderDetailsBody extends StatelessWidget {
   static const _dateLabel = 'التاريخ';
   static const _timeLabel = 'الوقت';
   static const _noteLabel = 'ملاحظاتك';
-  static const _estimatedPriceLabel = 'السعر التقديري';
-  static const _finalPriceLabel = 'السعر النهائي';
+  static const _priceLabel = 'السعر';
   static final _addresses = AddressController();
 
   /// Builds the header, timeline, provider and order information.
@@ -202,7 +205,7 @@ class _OrderDetailsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final providerId = order.providerId;
-    final finalPrice = order.finalPrice;
+    final price = order.price;
     final note = order.note.trim();
 
     // Keep content and the cancel bar above system navigation.
@@ -248,7 +251,7 @@ class _OrderDetailsBody extends StatelessWidget {
                     canCall: OrderStatus.active.contains(order.status),
                     order: order,
                   ),
-                if (order.status == OrderStatus.completed)
+                  if (order.status == OrderStatus.completed)
                     OrderRatingSection(
                       key: ValueKey(order.id),
                       order: order,
@@ -274,7 +277,8 @@ class _OrderDetailsBody extends StatelessWidget {
                     if (order.scheduledAt != null)
                       _InfoRow(
                         label: 'موعد الوصول المطلوب',
-                        value: '${OrderFormat.date(order.scheduledAt)} · ${OrderFormat.time(order.scheduledAt)}',
+                        value:
+                            '${OrderFormat.date(order.scheduledAt)} · ${OrderFormat.time(order.scheduledAt)}',
                       ),
                     _InfoRow(
                       label: _dateLabel,
@@ -287,17 +291,18 @@ class _OrderDetailsBody extends StatelessWidget {
                     if (note.isNotEmpty)
                       _InfoRow(label: _noteLabel, value: note),
                     _InfoRow(
-                      label: _estimatedPriceLabel,
-                      value: OrderFormat.price(order.estimatedPrice),
-                      highlight: finalPrice == null,
+                      label: _priceLabel,
+                      value: order.usedFreeWash ? 'مجانًا' : OrderFormat.price(price),
+                      highlight: true,
                     ),
-                    if (finalPrice != null)
-                      _InfoRow(
-                        label: _finalPriceLabel,
-                        value: OrderFormat.price(finalPrice),
-                        highlight: true,
-                      ),
                   ],
+                  footer:
+                      order.status == OrderStatus.completed &&
+                          !order.usedFreeWash &&
+                          price != null &&
+                          price > 0
+                      ? SeerOrderPaymentCard(order: order)
+                      : null,
                 ),
               ],
             ),
@@ -814,8 +819,8 @@ class _ProviderCardState extends State<_ProviderCard> {
         ),
       ),
     );
-  }  
-  
+  }
+
   /// Opens the phone dialer with the provider's number.
   ///
   /// Parameters: [phone] is the provider's phone number.
@@ -831,7 +836,6 @@ class _ProviderCardState extends State<_ProviderCard> {
       showAppMessage(context, 'تعذر فتح الاتصال على هذا الجهاز');
     }
   }
-
 
   /// Builds the navy container used for every state of the card.
   ///
@@ -880,7 +884,8 @@ class _ProviderCardState extends State<_ProviderCard> {
         final faint = CustomerColors.background.withValues(alpha: 0.08);
         final vehicle = provider.vehicleTitle.trim();
         final color = provider.vehicleColor.trim();
-        final showChat = OrderChatController.accessFor(widget.order) != ChatAccess.hidden;
+        final showChat =
+            OrderChatController.accessFor(widget.order) != ChatAccess.hidden;
         final showCall = widget.canCall && widget.phone.isNotEmpty;
 
         return _shell(
@@ -1022,7 +1027,8 @@ class _ProviderCardState extends State<_ProviderCard> {
                           child: ElevatedButton.icon(
                             onPressed: () => _openChat(provider.fullName),
                             icon: Badge(
-                              isLabelVisible: widget.order.chatUnreadCustomer > 0,
+                              isLabelVisible:
+                                  widget.order.chatUnreadCustomer > 0,
                               label: Text('${widget.order.chatUnreadCustomer}'),
                               child: const Icon(
                                 Icons.chat_bubble_outline_rounded,
@@ -1079,9 +1085,10 @@ class _InfoCard extends StatelessWidget {
   /// Creates the card.
   ///
   /// Parameters: [rows] are the rows shown inside, top to bottom.
-  const _InfoCard({required this.rows});
+  const _InfoCard({required this.rows, this.footer});
 
   final List<_InfoRow> rows;
+  final Widget? footer;
 
   /// Builds the card with a divider between rows.
   ///
@@ -1101,6 +1108,12 @@ class _InfoCard extends StatelessWidget {
             if (i > 0)
               const Divider(height: 1, color: CustomerColors.fieldFill),
             rows[i],
+          ],
+          if (footer != null) ...[
+            const Divider(height: 1, color: CustomerColors.fieldFill),
+            const SizedBox(height: 12),
+            footer!,
+            const SizedBox(height: 12),
           ],
         ],
       ),

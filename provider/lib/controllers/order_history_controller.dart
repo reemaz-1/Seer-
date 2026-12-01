@@ -46,16 +46,9 @@ class OrderHistoryController {
   static String finishedLabel(ServiceOrder order) =>
       isCompleted(order) ? 'تاريخ الإكمال' : 'تاريخ الإلغاء';
 
-  /// Takes an [order]; returns the amount the provider received, or null
+  /// Takes an [order]; returns the final service price, or null
   /// when the order was cancelled.
   static num? receivedAmount(ServiceOrder order) =>
-      isCompleted(order) ? (order.finalPrice ?? order.estimatedPrice) : null;
+      isCompleted(order) ? order.price : null;
 
-  /// Takes an [order]; returns the payment state shown in its details.
-  static String paymentText(ServiceOrder order) {
-    if (!isCompleted(order)) return 'لا يوجد مبلغ، ألغى العميل الطلب';
-    return order.paymentConfirmed
-        ? 'تم تأكيد استلام المبلغ'
-        : 'لم يتم تأكيد استلام المبلغ';
-  }
 }

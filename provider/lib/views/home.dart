@@ -421,7 +421,7 @@ class _ProviderHomeState extends State<ProviderHome> {
                     Padding(
                       padding: const EdgeInsets.only(top: 56),
                       child: Text(
-                        OrderFormat.price(order.estimatedPrice),
+                        OrderFormat.price(order.price),
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,

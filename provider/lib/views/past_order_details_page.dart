@@ -12,6 +12,7 @@ import '../theme/order_colors.dart';
 import '../widgets/complaint_section.dart';
 import '../widgets/location_card.dart';
 import '../widgets/order_display.dart';
+import '../widgets/provider_payment_badge.dart';
 import '../widgets/plate_number_view.dart';
 
 /// The details of one previous order (#41): the service, customer, vehicle,
@@ -260,27 +261,42 @@ class PastOrderDetailsPage extends StatelessWidget {
   );
 
   Widget _paymentSection() {
-    final completed = OrderHistoryController.isCompleted(order);
-    final towing = order.serviceCategoryId == 'towing';
+    final showPaymentBadge = OrderHistoryController.isCompleted(order) &&
+        ProviderPaymentBadge.isVisible(order);
+    final paidOnline = order.paymentStatus == 'paid' && !order.usedFreeWash;
     return _section(
-      title: 'الدفع',
+      title: 'السعر والدفع',
       icon: Icons.payments_outlined,
       child: Column(
         children: [
           _infoLine(
-            towing ? 'السعر الأساسي' : 'السعر التقديري',
-            OrderFormat.price(order.estimatedPrice),
+            'قيمة الخدمة',
+            order.usedFreeWash ? 'مجانًا' : OrderFormat.price(order.price),
+            emphasize: true,
           ),
-          if (completed) ...[
-            const Divider(height: 28, color: CustomerColors.cardBorder),
-            _infoLine(
-              'المبلغ المستلم',
-              OrderFormat.price(OrderHistoryController.receivedAmount(order)),
-              emphasize: true,
+          if (showPaymentBadge) ...[
+            const SizedBox(height: 12),
+            const Divider(height: 1, color: CustomerColors.cardBorder),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'حالة الدفع',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: CustomerColors.secondaryText,
+                    ),
+                  ),
+                ),
+                ProviderPaymentBadge(order: order),
+              ],
             ),
+            if (paidOnline) ...[
+              const SizedBox(height: 12),
+              _infoLine('طريقة الدفع', 'إلكتروني'),
+            ],
           ],
-          const Divider(height: 28, color: CustomerColors.cardBorder),
-          _infoLine('حالة الدفع', OrderHistoryController.paymentText(order)),
         ],
       ),
     );

@@ -104,11 +104,11 @@ class _OrderReviewPageState extends State<OrderReviewPage> {
                           _Line(label: 'النوع', value: _controller.selectedOptionLabel),
                           // #17: the customer sees the cost before confirming.
                           _Line(
-                            label: 'السعر التقديري',
+                            label: 'السعر',
                             // #67: a free car cleaning from the loyalty card.
                             value: _controller.isFreeWash
                                 ? 'مجانًا'
-                                : formatPrice(_controller.estimatedPrice),
+                                : formatPrice(_controller.price),
                             emphasised: true,
                             last: !_controller.priceDependsOnDistance,
                           ),
@@ -116,7 +116,7 @@ class _OrderReviewPageState extends State<OrderReviewPage> {
                             _Line(
                               label: 'رسوم المسافة',
                               value: _controller.distanceFee == null
-                                  ? 'تُحسب بعد تحديد الموقع'
+                                  ? 'يظهر بعد تحديد الوجهة'
                                   : '${formatPrice(_controller.distanceFee)} '
                                       '(${_controller.towingDistanceKm!.toStringAsFixed(1)} كم)',
                               muted: _controller.distanceFee == null,

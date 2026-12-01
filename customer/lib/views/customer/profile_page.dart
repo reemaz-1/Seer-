@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+
 import 'package:flutter/services.dart';
 
 import '../../controllers/profile_controller.dart';
-import '../../theme/app_colors.dart'; 
+import '../../theme/app_colors.dart';
 import '../../models/customer.dart';
 import '../../models/vehicle.dart';
 import 'edit_profile_page.dart';
@@ -44,7 +45,8 @@ class _ProfilePageState extends State<ProfilePage> {
   Future<void> _openEdit(Customer customer) async {
     final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => EditProfilePage(controller: _controller, customer: customer),
+        builder: (_) =>
+            EditProfilePage(controller: _controller, customer: customer),
       ),
     );
     if (saved == true && mounted) {
@@ -82,9 +84,8 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Future<void> _openVehicles() async {
-    await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => VehiclesPage(uid: widget.uid)),
-    );
+    await Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => VehiclesPage(uid: widget.uid)));
     _controller.refreshVehicles(widget.uid);
   }
 
@@ -133,7 +134,9 @@ class _ProfilePageState extends State<ProfilePage> {
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: TextButton.styleFrom(
-              foregroundColor: danger ? AppStatusColors.error : CustomerColors.accent,
+              foregroundColor: danger
+                  ? AppStatusColors.error
+                  : CustomerColors.accent,
             ),
             child: Text(confirmLabel),
           ),
@@ -143,7 +146,10 @@ class _ProfilePageState extends State<ProfilePage> {
     return result ?? false;
   }
 
-  void _showMessage(String text, {AppMessageType type = AppMessageType.success}) {
+  void _showMessage(
+    String text, {
+    AppMessageType type = AppMessageType.success,
+  }) {
     showAppMessage(context, text, type: type);
   }
 
@@ -152,7 +158,8 @@ class _ProfilePageState extends State<ProfilePage> {
   @override
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light, // white status bar icons on the navy header
+      value: SystemUiOverlayStyle
+          .light, // white status bar icons on the navy header
       child: Scaffold(
         backgroundColor: CustomerColors.background,
         body: ListenableBuilder(
@@ -192,9 +199,19 @@ class _ProfilePageState extends State<ProfilePage> {
                             onAction: () => _openEdit(customer),
                             child: Column(
                               children: [
-                                _FieldRow(label: 'الاسم الأول', value: customer.firstName),
-                                _FieldRow(label: 'اسم العائلة', value: customer.lastName),
-                                _FieldRow(label: 'رقم الجوال', value: customer.phone, ltr: true),
+                                _FieldRow(
+                                  label: 'الاسم الأول',
+                                  value: customer.firstName,
+                                ),
+                                _FieldRow(
+                                  label: 'اسم العائلة',
+                                  value: customer.lastName,
+                                ),
+                                _FieldRow(
+                                  label: 'رقم الجوال',
+                                  value: customer.phone,
+                                  ltr: true,
+                                ),
                                 _FieldRow(
                                   label: 'البريد الإلكتروني',
                                   value: customer.email,
@@ -211,7 +228,8 @@ class _ProfilePageState extends State<ProfilePage> {
                             onAction: _openVehicles,
                             child: _VehiclesList(
                               vehicles: _controller.vehicles,
-                              onTapVehicle: (vehicle) => _openVehicleForm(vehicle),
+                              onTapVehicle: (vehicle) =>
+                                  _openVehicleForm(vehicle),
                               onAdd: () => _openVehicleForm(),
                             ),
                           ),
@@ -243,7 +261,7 @@ class _ProfilePageState extends State<ProfilePage> {
                             ),
                           ),
                           const SizedBox(height: 12),
-                           _SectionCard(
+                          _SectionCard(
                             child: _ActionRow(
                               icon: Icons.assignment_outlined,
                               label: 'الشكاوى المرسلة',
@@ -410,7 +428,10 @@ class _SectionCard extends StatelessWidget {
                   ),
                   child: Text(
                     actionLabel!,
-                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
             ],
@@ -442,7 +463,9 @@ class _FieldRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 11),
       decoration: showDivider
           ? const BoxDecoration(
-              border: Border(bottom: BorderSide(color: CustomerColors.cardBorder)),
+              border: Border(
+                bottom: BorderSide(color: CustomerColors.cardBorder),
+              ),
             )
           : null,
       child: Row(
@@ -496,7 +519,10 @@ class _VehiclesList extends StatelessWidget {
             padding: EdgeInsets.symmetric(vertical: 10),
             child: Text(
               'أضف مركبتك لتتمكن من طلب الخدمات لها',
-              style: TextStyle(fontSize: 13, color: CustomerColors.secondaryText),
+              style: TextStyle(
+                fontSize: 13,
+                color: CustomerColors.secondaryText,
+              ),
             ),
           ),
         for (var i = 0; i < vehicles.length; i++)
@@ -517,7 +543,9 @@ class _VehiclesList extends StatelessWidget {
             foregroundColor: CustomerColors.accent,
             minimumSize: const Size.fromHeight(44),
             side: const BorderSide(color: Color(0xFFC7CEDC), width: 1.5),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
           ),
         ),
         const SizedBox(height: 8),
@@ -545,7 +573,9 @@ class _VehicleTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: showDivider
             ? const BoxDecoration(
-                border: Border(bottom: BorderSide(color: CustomerColors.cardBorder)),
+                border: Border(
+                  bottom: BorderSide(color: CustomerColors.cardBorder),
+                ),
               )
             : null,
         child: Row(
@@ -557,7 +587,11 @@ class _VehicleTile extends StatelessWidget {
                 color: CustomerColors.darkPanel,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(Icons.directions_car_outlined, color: Colors.white, size: 20),
+              child: const Icon(
+                Icons.directions_car_outlined,
+                color: Colors.white,
+                size: 20,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -568,17 +602,26 @@ class _VehicleTile extends StatelessWidget {
                     '${vehicle.brand} ${vehicle.model} ${vehicle.year}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     'لوحة ${vehicle.plateDisplay}',
-                    style: const TextStyle(fontSize: 12, color: CustomerColors.secondaryText),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: CustomerColors.secondaryText,
+                    ),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, color: CustomerColors.secondaryText),
+            const Icon(
+              Icons.chevron_right,
+              color: CustomerColors.secondaryText,
+            ),
           ],
         ),
       ),
@@ -611,7 +654,9 @@ class _ActionRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: showDivider
             ? const BoxDecoration(
-                border: Border(bottom: BorderSide(color: CustomerColors.cardBorder)),
+                border: Border(
+                  bottom: BorderSide(color: CustomerColors.cardBorder),
+                ),
               )
             : null,
         child: Row(
@@ -620,7 +665,9 @@ class _ActionRow extends StatelessWidget {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: danger ? AppStatusColors.error.withOpacity(0.12) : CustomerColors.background,
+                color: danger
+                    ? AppStatusColors.error.withOpacity(0.12)
+                    : CustomerColors.background,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(icon, size: 18, color: color),
@@ -629,10 +676,18 @@ class _ActionRow extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: color),
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: color,
+                ),
               ),
             ),
-            if (!danger) const Icon(Icons.chevron_right, color: CustomerColors.secondaryText),
+            if (!danger)
+              const Icon(
+                Icons.chevron_right,
+                color: CustomerColors.secondaryText,
+              ),
           ],
         ),
       ),
@@ -654,17 +709,26 @@ class _ErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.wifi_off_rounded, size: 40, color: CustomerColors.secondaryText),
+            const Icon(
+              Icons.wifi_off_rounded,
+              size: 40,
+              color: CustomerColors.secondaryText,
+            ),
             const SizedBox(height: 12),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 14, color: CustomerColors.secondaryText),
+              style: const TextStyle(
+                fontSize: 14,
+                color: CustomerColors.secondaryText,
+              ),
             ),
             const SizedBox(height: 16),
             FilledButton(
               onPressed: onRetry,
-              style: FilledButton.styleFrom(backgroundColor: CustomerColors.accent),
+              style: FilledButton.styleFrom(
+                backgroundColor: CustomerColors.accent,
+              ),
               child: const Text('إعادة المحاولة'),
             ),
           ],
