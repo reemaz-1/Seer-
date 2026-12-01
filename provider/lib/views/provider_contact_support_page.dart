@@ -22,11 +22,10 @@ class ProviderContactSupportPage extends StatefulWidget {
 
 class _ProviderContactSupportPageState
     extends State<ProviderContactSupportPage> {
-  static const _supportEmail = String.fromEnvironment(
-    'SEER_SUPPORT_EMAIL',
-    defaultValue: 'supportseer@gmail.com',
+  static const _supportWhatsapp = String.fromEnvironment(
+    'SEER_SUPPORT_WHATSAPP',
+    defaultValue: '966591714334',
   );
-
   final _formKey = GlobalKey<FormState>();
   final _message = TextEditingController();
   String _topic = ProviderSupportEmailDraft.topics.first;
@@ -49,18 +48,18 @@ class _ProviderContactSupportPageState
 
     setState(() => _busy = true);
     try {
-      final uri = ProviderSupportEmailDraft.emailUri(
-        recipient: _supportEmail,
+      final uri = ProviderSupportEmailDraft.whatsappUri(
+        phone: _supportWhatsapp,
         topic: _topic,
         message: _message.text,
         providerEmail: widget.providerEmail,
         providerName: widget.providerName,
       );
-      // Launches a mail composer only. Sending is the user's next action.
+      // Opens WhatsApp with a ready message only.
       final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
-      if (!opened && mounted) _showError('تعذّر فتح البريد، حاول مرة أخرى');
+      if (!opened && mounted) _showError('تعذّر فتح واتساب، تأكد أنه مثبّت وحاول مرة أخرى');
     } catch (_) {
-      if (mounted) _showError('تعذّر فتح البريد، حاول مرة أخرى');
+      if (mounted) _showError('تعذّر فتح واتساب، تأكد أنه مثبّت وحاول مرة أخرى');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -137,7 +136,7 @@ class _ProviderContactSupportPageState
                           color: Colors.white,
                         ),
                       )
-                    : const Text('فتح البريد لإرسال الرسالة'),
+                    : const Text('فتح واتساب لإرسال الرسالة'),
               ),
             ],
           ),
