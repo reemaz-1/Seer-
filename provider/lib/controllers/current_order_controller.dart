@@ -43,7 +43,7 @@ class CurrentOrderController {
   };
 
   /// The only step allowed from each status. Completing is handled
-  /// separately by [complete], because it also confirms the payment.
+  /// separately by [complete], to finish the service separately from payment.
   static const Map<String, OrderStep> _steps = {
     OrderStatus.accepted: OrderStep(
       next: OrderStatus.onTheWay,
@@ -98,13 +98,11 @@ class CurrentOrderController {
     }
   }
 
-  /// Completes the order after the provider confirms they received the
-  /// payment (#46). Returns an error message, or null when it worked.
+  /// Completes the service without confirming payment. Returns an error, or null.
   Future<String?> complete(ServiceOrder order) async {
     try {
-      await _model.completeWithPayment(
+      await _model.completeOrder(
         orderId: order.id,
-        amount: order.estimatedPrice,
       );
       return null;
     } on StateError {

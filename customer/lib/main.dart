@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 
 import 'services/password_reset_link_handler.dart';
 
@@ -20,16 +21,72 @@ import 'theme/app_theme.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-
-  // App Check is not enforced yet. The debug provider fails in release
-  // builds, so never let it stop the app from starting.
-  try {
-    await FirebaseAppCheck.instance.activate(
-      androidProvider: AndroidProvider.debug,
+  // TEST ONLY: the regular SEER app UI, with all Firebase services pointing to
+  // the same isolated demo-seer emulator project. The Android debug build also
+  // needs the temporary debug/google-services.json installed by the runner.
+  const useDemo = bool.fromEnvironment(
+    'SEER_DEMO_EMULATORS',
+    defaultValue: false,
+  );
+  const paymentApi = String.fromEnvironment('SEER_PAYMENTS_API_BASE');
+  // Emulator: 10.0.2.2; real USB device with adb reverse: 127.0.0.1.
+  const demoHost = String.fromEnvironment(
+    'SEER_DEMO_HOST',
+    defaultValue: '10.0.2.2',
+  );
+  if (useDemo &&
+      (!kDebugMode ||
+          (demoHost != '10.0.2.2' && demoHost != '127.0.0.1') ||
+          paymentApi !=
+              'http://$demoHost:5001/demo-seer/us-central1/seerPaymentApi')) {
+    throw StateError(
+      'Demo Firebase is allowed only in debug with local payment API.',
     );
-  } catch (e) {
-    debugPrint('App Check not activated: $e');
+  }
+
+  await Firebase.initializeApp(
+    options: useDemo
+        ? const FirebaseOptions(
+            apiKey: 'demo-local-key',
+            appId: '1:1234567890:android:deafbeef12345678',
+            messagingSenderId: '1234567890',
+            projectId: 'demo-seer',
+          )
+        : DefaultFirebaseOptions.currentPlatform,
+  );
+
+  final actualProjectId = Firebase.app().options.projectId;
+  if (useDemo) {
+    if (actualProjectId != 'demo-seer') {
+      throw StateError(
+        'Refusing checkout test: Firebase app is not demo-seer.',
+      );
+    }
+    await FirebaseAuth.instance.useAuthEmulator(
+      demoHost,
+      9099,
+      automaticHostMapping: demoHost != '127.0.0.1',
+    );
+    FirebaseFirestore.instance.useFirestoreEmulator(
+      demoHost,
+      8080,
+      automaticHostMapping: demoHost != '127.0.0.1',
+    );
+    // Prevent accidentally using a cached session from a prior debug run.
+    await FirebaseAuth.instance.signOut();
+    debugPrint('SEER: isolated local emulators enabled (demo-seer).');
+  } else {
+    if (actualProjectId != DefaultFirebaseOptions.currentPlatform.projectId) {
+      throw StateError('Firebase configuration mismatch. Refusing to start.');
+    }
+    // Preserve existing App Check behavior for the ordinary app.
+    try {
+      await FirebaseAppCheck.instance.activate(
+        androidProvider: AndroidProvider.debug,
+      );
+    } catch (e) {
+      debugPrint('App Check not activated: $e');
+    }
   }
 
   runApp(const MyApp());
@@ -150,11 +207,14 @@ class _AuthGateState extends State<AuthGate> {
                 if (!_suspensionSignOutPending) {
                   _suspensionSignOutPending = true;
                   WidgetsBinding.instance.addPostFrameCallback((_) async {
-                    if (!mounted || FirebaseAuth.instance.currentUser?.uid != user.uid) return;
+                    if (!mounted ||
+                        FirebaseAuth.instance.currentUser?.uid != user.uid)
+                      return;
                     try {
                       await FirebaseAuth.instance.signOut();
                     } catch (_) {
-                      if (mounted) setState(() => _suspensionSignOutPending = false);
+                      if (mounted)
+                        setState(() => _suspensionSignOutPending = false);
                     }
                   });
                 }

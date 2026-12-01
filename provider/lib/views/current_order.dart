@@ -18,8 +18,7 @@ import 'order_chat_page.dart';
 import 'route_to_customer_page.dart';
 
 /// The order the provider is working on now (#42, #43), with the button
-/// that moves it to its next status (#44) and the payment confirmation
-/// when it is completed (#46).
+/// that moves it to its next status and completes the service (#44).
 class ProviderCurrentOrder extends StatefulWidget {
   const ProviderCurrentOrder({super.key, this.controller, this.complaints});
 
@@ -223,8 +222,8 @@ class _ProviderCurrentOrderState extends State<ProviderCurrentOrder> {
               _section(
                 title: 'السعر',
                 children: [
-                  _detailValueRow('السعر التقديري',
-                      _priceText(order.estimatedPrice)),
+                  _detailValueRow('السعر',
+                      _priceText(order.price)),
                 ],
               ),
             ],
@@ -559,20 +558,15 @@ class _ProviderCurrentOrderState extends State<ProviderCurrentOrder> {
     if (error != null) showAppMessage(context, error);
   }
 
-  /// Asks the provider to confirm they received the payment, then completes
-  /// the order (#46).
+  /// Asks for confirmation before marking the service completed.
   Future<void> _complete(ServiceOrder order) async {
     final bool? confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => Directionality(
         textDirection: TextDirection.rtl,
         child: AlertDialog(
-          title: const Text('تأكيد استلام المبلغ'),
-          content: Text(
-            order.estimatedPrice == null
-                ? 'هل استلمت المبلغ من العميل؟'
-                : 'هل استلمت مبلغ ${_priceText(order.estimatedPrice)} من العميل؟',
-          ),
+          title: const Text('تأكيد إنهاء الخدمة'),
+          content: const Text('هل تم الانتهاء من تقديم الخدمة؟'),
           // The main answer on top and the way back under it, both across
           // the full width so they are centered.
           actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
@@ -587,7 +581,7 @@ class _ProviderCurrentOrderState extends State<ProviderCurrentOrder> {
                     foregroundColor: Colors.white,
                     minimumSize: const Size.fromHeight(48),
                   ),
-                  child: const Text('نعم، استلمت'),
+                  child: const Text('نعم، إنهاء الخدمة'),
                 ),
                 const SizedBox(height: 4),
                 TextButton(
@@ -609,7 +603,7 @@ class _ProviderCurrentOrderState extends State<ProviderCurrentOrder> {
     if (error != null) {
       showAppMessage(context, error);
     } else {
-      showAppMessage(context, 'تم إنهاء الطلب وتأكيد الدفع', isError: false);
+      showAppMessage(context, 'تم إنهاء الخدمة', isError: false);
     }
   }
 

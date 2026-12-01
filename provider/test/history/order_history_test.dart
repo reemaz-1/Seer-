@@ -30,8 +30,7 @@ ServiceOrder completedOrder(DateTime now) => requestFixture(
     'providerId': 'p1',
     'customerName': 'سارة',
     'finalPrice': 150,
-    'paymentConfirmed': true,
-    'acceptedAt': Timestamp.fromDate(now.add(const Duration(minutes: 1))),
+        'acceptedAt': Timestamp.fromDate(now.add(const Duration(minutes: 1))),
     'completedAt': Timestamp.fromDate(now.add(const Duration(hours: 1))),
   },
 );
@@ -65,17 +64,12 @@ void main() {
       final order = completedOrder(now);
       expect(OrderHistoryController.receivedAmount(order), 150);
       expect(OrderHistoryController.finishedLabel(order), 'تاريخ الإكمال');
-      expect(OrderHistoryController.paymentText(order), 'تم تأكيد استلام المبلغ');
     });
 
     test('a cancelled order has no amount received', () {
       final order = cancelledOrder(now);
       expect(OrderHistoryController.receivedAmount(order), isNull);
       expect(OrderHistoryController.finishedLabel(order), 'تاريخ الإلغاء');
-      expect(
-        OrderHistoryController.paymentText(order),
-        'لا يوجد مبلغ، ألغى العميل الطلب',
-      );
     });
 
     test('reads cancelledAt from Firestore', () {

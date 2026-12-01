@@ -201,6 +201,7 @@ class CustomerOrdersModel {
           transaction.update(providerRef, {
             'scheduledReservationTimes': FieldValue.arrayRemove(
               [Timestamp.fromDate(order.scheduledAt!)]),
+            'lastScheduledOrderId': orderId,
           });
         }
         if (providerSnapshot.data()?['activeOrderId'] == orderId) {

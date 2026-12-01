@@ -65,7 +65,7 @@ class OrderSummaryCard extends StatelessWidget {
               '${summary.categoryLabel} - ${summary.optionLabel}',
             ),
             _line(
-              'السعر التقديري',
+              'السعر',
               formatPrice(summary.estimatedPrice),
               emphasised: true,
             ),

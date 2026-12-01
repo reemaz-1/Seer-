@@ -106,7 +106,7 @@ class ComplaintController extends ChangeNotifier {
         serviceLabel:
             '${order.serviceCategoryLabel} - ${order.serviceOptionLabel}',
         vehicleTitle: _orNull(order.vehicleTitle),
-        orderPrice: order.finalPrice ?? order.estimatedPrice,
+        orderPrice: order.price,
         orderStatus: order.status,
       );
       await _model.submit(complaint);

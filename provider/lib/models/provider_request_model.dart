@@ -143,6 +143,7 @@ class ProviderRequestModel implements RequestRepository {
         transaction.update(providerRef, {
           'scheduledReservationTimes': FieldValue.arrayUnion(
               [Timestamp.fromDate(scheduledTime!)]),
+          'lastScheduledOrderId': orderId,
         });
       } else {
         transaction.update(providerRef, {'activeOrderId': orderId});

@@ -1,0 +1,21 @@
+{
+  "byOption": {
+    "activation": 70,
+    "replace": 250,
+    "petrol91": 50,
+    "petrol95": 55,
+    "airInflate": 40,
+    "patch": 60,
+    "spareChange": 70,
+    "newTire": 200,
+    "regular": 150,
+    "hydraulic": 250,
+    "washExterior": 30,
+    "washInterior": 30,
+    "washFull": 50,
+    "washExteriorLarge": 35,
+    "washInteriorLarge": 35,
+    "washFullLarge": 60
+  },
+  "towingPerKm": 3
+}

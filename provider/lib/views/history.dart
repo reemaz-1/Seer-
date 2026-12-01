@@ -6,6 +6,7 @@ import '../controllers/order_history_controller.dart';
 import '../models/order.dart';
 import '../theme/order_colors.dart';
 import '../widgets/order_display.dart';
+import '../widgets/provider_payment_badge.dart';
 import 'past_order_details_page.dart';
 
 /// The provider's previous orders (#40): completed orders and orders the
@@ -103,7 +104,7 @@ class _PastOrderCard extends StatelessWidget {
     final finishedAt = OrderHistoryController.finishedAt(order);
     final price = completed
         ? OrderHistoryController.receivedAmount(order)
-        : order.estimatedPrice;
+        : order.price;
     return Material(
       color: CustomerColors.background,
       borderRadius: radius,
@@ -157,6 +158,12 @@ class _PastOrderCard extends StatelessWidget {
                               color: OrderStatusStyle.textColorOf(order.status),
                             ),
                           ),
+                          // Payment is distinct from service status; only
+                          // display a badge when the data supports the claim.
+                          if (completed && ProviderPaymentBadge.isVisible(order)) ...[
+                            const SizedBox(height: 8),
+                            ProviderPaymentBadge(order: order),
+                          ],
                           const SizedBox(height: 4),
                           _MetaLine(
                             icon: Icons.access_time_rounded,

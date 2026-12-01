@@ -1,0 +1,8 @@
+node_modules/
+.env
+.env.*
+*.log
+*service-account*.json
+*serviceAccount*.json
+*adminsdk*.json
+*.pem

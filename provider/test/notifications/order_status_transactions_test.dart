@@ -39,30 +39,29 @@ void main() {
           DateTime.now().add(const Duration(minutes: 1)),
         ),
       };
-      store.data['providers/p1'] = {};
+      store.data['providers/p1'] = {'status': 'approved'};
       await ProviderRequestModel(firestore: store).accept('o1', 'p1');
       expect(store.data['orders/o1']!['status'], 'accepted');
       expect(store.data['notifications/o1_accepted']!['recipientId'], 'c1');
       expect(store.data['providers/p1']!['activeOrderId'], 'o1');
     },
   );
-  test(
-    'completion persists the payment and customer notice together',
-    () async {
-      final store = MemoryStore();
-      store.data['orders/o1'] = {
-        'customerId': 'c1',
-        'providerId': 'p1',
-        'status': 'inProgress',
-      };
-      store.data['providers/p1'] = {'activeOrderId': 'o1'};
-      await ProviderOrderModel(firestore: store)
-          .completeWithPayment(orderId: 'o1', amount: 150);
-      expect(store.data['orders/o1']!['status'], 'completed');
-      expect(store.data['orders/o1']!['paymentConfirmed'], isTrue);
-      expect(store.data['notifications/o1_completed']!['recipientId'], 'c1');
-    },
-  );
+  test('completion records service completion and notice without confirming payment', () async {
+    final store = MemoryStore();
+    store.data['orders/o1'] = {
+      'customerId': 'c1',
+      'providerId': 'p1',
+      'status': 'inProgress',
+      'price': 150,
+    };
+    store.data['providers/p1'] = {'activeOrderId': 'o1'};
+    await ProviderOrderModel(firestore: store).completeOrder(orderId: 'o1');
+    expect(store.data['orders/o1']!['status'], 'completed');
+    expect(store.data['orders/o1']!['price'], 150);
+    expect(store.data['orders/o1']!.containsKey('finalPrice'), isFalse);
+    expect(store.data['orders/o1']!.containsKey('paymentConfirmed'), isFalse);
+    expect(store.data['notifications/o1_completed']!['recipientId'], 'c1');
+  });
   test('only the final rejection notifies the customer', () async {
     final store = MemoryStore();
     store.data['orders/o1'] = {
@@ -86,6 +85,7 @@ void main() {
         'customerId': 'c1',
         'providerId': 'p1',
         'status': 'accepted',
+        'estimatedPrice': 150, // Historical order compatibility.
       };
       store.data['providers/p1'] = {
         'activeOrderId': 'o1',
@@ -99,15 +99,12 @@ void main() {
         expect(store.data['notifications/o1_$to']!['status'], to);
         from = to;
       }
-      await model.completeWithPayment(orderId: 'o1', amount: 150);
+      await model.completeOrder(orderId: 'o1');
       expect(store.data['providers/p1']!.containsKey('activeOrderId'), false);
       expect(store.data['providers/p1']!['rating'], 4.2);
       expect(store.data['providers/p1']!['isAvailable'], true);
       expect(store.data['orders/o1']!['finalPrice'], 150);
-      await expectLater(
-        model.completeWithPayment(orderId: 'o1', amount: 150),
-        throwsStateError,
-      );
+      await expectLater(model.completeOrder(orderId: 'o1'), throwsStateError);
       expect(
         store.written.where((p) => p.startsWith('notifications/')).toSet(),
         hasLength(4),
@@ -120,10 +117,11 @@ void main() {
   );
   test('missing customer does not block acceptance or completion', () async {
     final store = MemoryStore();
-    store.data['providers/p1'] = {};
+    store.data['providers/p1'] = {'status': 'approved'};
     store.data['orders/o1'] = {
       'status': 'pending',
       'candidateProviderIds': ['p1'],
+      'price': 150,
       'expiresAt': Timestamp.fromDate(
         DateTime.now().add(const Duration(minutes: 1)),
       ),
@@ -135,8 +133,10 @@ void main() {
       await model.advanceStatus(orderId: 'o1', from: from, to: to);
       from = to;
     }
-    await model.completeWithPayment(orderId: 'o1', amount: 150);
+    await model.completeOrder(orderId: 'o1');
     expect(store.data['orders/o1']!['status'], 'completed');
+    expect(store.data['orders/o1']!['price'], 150);
+    expect(store.data['orders/o1']!.containsKey('finalPrice'), isFalse);
     expect(store.written.where((p) => p.startsWith('notifications/')), isEmpty);
   });
   test(

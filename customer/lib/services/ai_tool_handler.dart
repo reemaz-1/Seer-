@@ -110,7 +110,7 @@ class AiToolHandler {
       FunctionDeclaration(
         showSummaryName,
         'Shows the customer an order summary card (vehicle, service, '
-            'estimated price) inside the chat. Call it when you know the '
+            'price) inside the chat. Call it when you know the '
             'problem, the service that fixes it and which vehicle it is for. '
             'The app fills in the price; then ask the customer to confirm.',
         parameters: {

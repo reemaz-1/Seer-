@@ -526,7 +526,7 @@ Future<void> _selectDropoffFromMap() async {
                   Row(
                     children: [
                       const Text(
-                        'السعر التقديري',
+                        'السعر',
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -537,7 +537,7 @@ Future<void> _selectDropoffFromMap() async {
                       Text(
                         _controller.isFreeWash
                             ? _freeTotalLabel
-                            : formatPrice(_controller.estimatedPrice),
+                            : formatPrice(_controller.price),
                         style: const TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w800,
