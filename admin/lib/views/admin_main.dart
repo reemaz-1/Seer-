@@ -64,7 +64,10 @@ class _AdminMainState extends State<AdminMain> {
       builder: (context, constraints) {
         final compact = constraints.maxWidth < 860;
         final pages = [
-          AdminHome(controller: widget.dashboardController),
+          AdminHome(
+            controller: widget.dashboardController,
+            onNavigate: (index) => setState(() => _selectedIndex = index),
+          ),
           const RegistrationRequestsListScreen(),
           const AdminUsers(),
           const AdminComplaints(),

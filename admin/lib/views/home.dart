@@ -7,8 +7,11 @@ import '../theme/app_colors.dart';
 
 class AdminHome extends StatefulWidget {
   /// Takes an optional controller for tests; creates the dashboard page.
-  const AdminHome({super.key, this.controller});
+  const AdminHome({super.key, this.controller, this.onNavigate});
   final DashboardController? controller;
+
+  /// Opens another admin page by its sidebar index (2 = users, 3 = complaints).
+  final ValueChanged<int>? onNavigate;
 
   /// Takes no arguments; creates the state that owns the dashboard subscription.
   @override
@@ -127,12 +130,14 @@ class _AdminHomeState extends State<AdminHome> {
                   Icons.local_shipping_outlined,
                   subtitle:
                       '${stats.approvedProviders} مزود معتمد · جميع الحسابات',
+                  onTap: () => widget.onNavigate?.call(2),
                 ),
                 _Metric(
                   'إجمالي العملاء',
                   stats.customers,
                   Icons.people_outline,
                   subtitle: 'جميع حسابات العملاء',
+                  onTap: () => widget.onNavigate?.call(2),
                 ),
                 _Metric(
                   'هدايا غسيل مجانية',
@@ -190,6 +195,7 @@ class _AdminHomeState extends State<AdminHome> {
               second: _Panel(
                 title: 'الشكاوى والتعويض',
                 subtitle: 'حالة الشكاوى المنشأة خلال الفترة',
+                onTap: () => widget.onNavigate?.call(3),
                 child: Column(
                   children: [
                     _CountRow(
@@ -241,11 +247,13 @@ class _AdminHomeState extends State<AdminHome> {
                 title: 'أعلى 3 مقدمي خدمة تقييمًا',
                 subtitle:
                     'المزودون المعتمدون الذين لديهم تقييمات · جميع الفترات',
+                onTap: () => widget.onNavigate?.call(2),
                 child: _ProviderList(providers: stats.topProviders),
               ),
               second: _Panel(
                 title: 'أقل 3 مقدمي خدمة تقييمًا',
                 subtitle: 'لمتابعة جودة الخدمة · جميع الفترات',
+                onTap: () => widget.onNavigate?.call(2),
                 child: _ProviderList(providers: stats.lowestProviders),
               ),
             ),
@@ -292,65 +300,74 @@ class _ResponsiveTiles extends StatelessWidget {
 
 class _Metric extends StatelessWidget {
   /// Takes a label, count, icon and caption; creates a summary card.
+  /// [onTap] makes the card open its related admin page.
   const _Metric(
     this.title,
     this.value,
     this.icon, {
     required this.subtitle,
     this.dark = false,
+    this.onTap,
   });
   final String title, subtitle;
   final int value;
   final IconData icon;
   final bool dark;
+  final VoidCallback? onTap;
 
   /// Takes the build context; returns the styled metric and its accessible label.
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(20),
-    decoration: BoxDecoration(
-      color: dark ? AppColors.darkPanel : Colors.white,
+  Widget build(BuildContext context) => Material(
+    color: dark ? AppColors.darkPanel : Colors.white,
+    shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: AppColors.cardBorder),
+      side: const BorderSide(color: AppColors.cardBorder),
     ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Text(
-                title,
-                style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: dark ? Colors.white70 : AppColors.secondaryText,
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: dark ? Colors.white70 : AppColors.secondaryText,
+                    ),
+                  ),
                 ),
+                Icon(
+                  icon,
+                  color: dark ? const Color(0xFFE8B65E) : AppColors.accent,
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            Text(
+              '$value',
+              style: TextStyle(
+                fontSize: 36,
+                fontWeight: FontWeight.bold,
+                color: dark ? Colors.white : AppColors.primaryText,
               ),
             ),
-            Icon(
-              icon,
-              color: dark ? const Color(0xFFE8B65E) : AppColors.accent,
+            const SizedBox(height: 8),
+            Text(
+              subtitle,
+              style: TextStyle(
+                fontSize: 12,
+                color: dark ? Colors.white70 : AppColors.secondaryText,
+              ),
             ),
           ],
         ),
-        const SizedBox(height: 20),
-        Text(
-          '$value',
-          style: TextStyle(
-            fontSize: 36,
-            fontWeight: FontWeight.bold,
-            color: dark ? Colors.white : AppColors.primaryText,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          subtitle,
-          style: TextStyle(
-            fontSize: 12,
-            color: dark ? Colors.white70 : AppColors.secondaryText,
-          ),
-        ),
-      ],
+      ),
     ),
   );
 }
@@ -381,42 +398,54 @@ class _TwoColumns extends StatelessWidget {
 
 class _Panel extends StatelessWidget {
   /// Takes a title, caption and body; creates a dashboard section.
+  /// [onTap] makes the whole section open its related admin page.
   const _Panel({
     required this.title,
     required this.subtitle,
     required this.child,
+    this.onTap,
   });
   final String title, subtitle;
   final Widget child;
+  final VoidCallback? onTap;
 
   /// Takes the build context; returns the section card.
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(24),
-    decoration: BoxDecoration(
-      color: Colors.white,
+  Widget build(BuildContext context) => Material(
+    color: Colors.white,
+    shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: AppColors.cardBorder),
+      side: const BorderSide(color: AppColors.cardBorder),
     ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          title,
-          style: const TextStyle(
-            fontSize: 19,
-            fontWeight: FontWeight.bold,
-            color: AppColors.primaryText,
-          ),
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.bold,
+                color: AppColors.primaryText,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              subtitle,
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppColors.secondaryText,
+              ),
+            ),
+            const SizedBox(height: 24),
+            child,
+          ],
         ),
-        const SizedBox(height: 6),
-        Text(
-          subtitle,
-          style: const TextStyle(fontSize: 12, color: AppColors.secondaryText),
-        ),
-        const SizedBox(height: 24),
-        child,
-      ],
+      ),
     ),
   );
 }
