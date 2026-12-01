@@ -60,7 +60,6 @@ class PlateNumberView extends StatelessWidget {
   static const _ksa = ['K', 'S', 'A'];
   static const _dividerWidth = 1.2;
   static const _ksaWidth = 20.0;
-  static const _cellPadding = EdgeInsets.symmetric(horizontal: 4, vertical: 3);
 
   /// Splits a saved plate into its digits and letters.
   ///
@@ -89,28 +88,42 @@ class PlateNumberView extends StatelessWidget {
       .map((ch) => kWesternToEasternDigits[ch] ?? ch)
       .join();
 
-  /// Takes the characters of a plate part and a [count]; returns exactly
-  /// [count] characters, padded with empty cells, so both rows line up.
-  static List<String> _padded(List<String> chars, int count) =>
-      [for (var i = 0; i < count; i++) i < chars.length ? chars[i] : ''];
+  static const _cellWidth = 17.0;
+  static const _topHeight = 26.0;
+  static const _bottomHeight = 22.0;
+  static const _sidePadding = 6.0;
 
-  /// Builds one cell of the plate.
+  // Fixed widths with room for 4 digits and 3 letters, so the plate keeps
+  // the same size whatever is written on it.
+  static const _digitsWidth = _cellWidth * 4 + _sidePadding * 2;
+  static const _lettersWidth = _cellWidth * 3 + _sidePadding * 2;
+
+  /// Builds one row of characters, centered in its section.
   ///
-  /// Parameters: [text] to show and its font [size].
-  /// Returns: a centered, padded text.
-  Widget _cell(String text, double size) {
-    return Padding(
-      padding: _cellPadding,
-      child: Center(
-        child: Text(
-          text,
-          maxLines: 1,
-          style: TextStyle(
-            fontSize: size,
-            fontWeight: FontWeight.w700,
-            color: CustomerColors.primaryText,
-          ),
-        ),
+  /// Parameters: [chars] to show, their font [size] and the row [height].
+  /// Returns: a row of fixed-width cells.
+  Widget _row(List<String> chars, double size, double height) {
+    return SizedBox(
+      height: height,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          for (final ch in chars)
+            SizedBox(
+              width: _cellWidth,
+              child: Center(
+                child: Text(
+                  ch,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: size,
+                    fontWeight: FontWeight.w700,
+                    color: CustomerColors.primaryText,
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -127,37 +140,38 @@ class PlateNumberView extends StatelessWidget {
     );
   }
 
-  /// Takes no inputs; returns the line between the digits and the letters,
-  /// stretched to the full height of its row.
-  Widget _columnDivider() => TableCell(
-    verticalAlignment: TableCellVerticalAlignment.fill,
-    child: _divider(vertical: true),
-  );
+  /// Builds one section of the plate (digits or letters) with its two rows.
+  ///
+  /// Parameters: the section [width], the [top] row and the [bottom] row.
+  /// Returns: a fixed-width column.
+  Widget _section(double width, List<String> top, List<String> bottom) {
+    return SizedBox(
+      width: width,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _row(top, 15, _topHeight),
+          _divider(vertical: false),
+          _row(bottom, 12, _bottomHeight),
+        ],
+      ),
+    );
+  }
 
   /// Builds the plate.
   ///
-  /// Every character has its own column in a [Table], so the Arabic and
-  /// Latin rows always line up and never read in opposite directions.
+  /// The digits and letters sections always have the same width, and their
+  /// characters are centered, so the plate size never changes.
   ///
   /// Parameters: [context] is the build context.
-  /// Returns: a bordered white plate laid out left to right.
+  /// Returns: a bordered plate laid out left to right.
   @override
   Widget build(BuildContext context) {
-    const line = BorderSide(
-      color: CustomerColors.primaryText,
-      width: _dividerWidth,
-    );
     final digitChars = digits.characters.toList();
-    final arabicChars = arabicLetters.characters.toList();
-    final englishChars = englishLetters.characters.toList();
-    final digitCount = digitChars.length;
-    final letterCount = arabicChars.length > englishChars.length
-        ? arabicChars.length
-        : englishChars.length;
     // Letters are entered from right to left, so the first letter is drawn
     // on the right.
-    final arabicRow = _padded(arabicChars, letterCount).reversed.toList();
-    final englishRow = _padded(englishChars, letterCount).reversed.toList();
+    final arabicRow = arabicLetters.characters.toList().reversed.toList();
+    final englishRow = englishLetters.characters.toList().reversed.toList();
 
     return Directionality(
       textDirection: TextDirection.ltr,
@@ -176,37 +190,13 @@ class PlateNumberView extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // One column per character, laid out like the plate input:
-              // digits from left to right and letters from right to left, so
-              // every Eastern digit sits above its Western digit and every
-              // Arabic letter above its Latin letter.
-              Table(
-                defaultColumnWidth: const IntrinsicColumnWidth(),
-                columnWidths: {
-                  digitCount: const FixedColumnWidth(_dividerWidth),
-                },
-                defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-                border: const TableBorder(horizontalInside: line),
-                children: [
-                  TableRow(
-                    children: [
-                      for (final digit in digitChars)
-                        _cell(_toEasternDigits(digit), 15),
-                      _columnDivider(),
-                      for (final letter in arabicRow)
-                        _cell(letter, 15),
-                    ],
-                  ),
-                  TableRow(
-                    children: [
-                      for (final digit in digitChars) _cell(digit, 12),
-                      _columnDivider(),
-                      for (final letter in englishRow)
-                        _cell(letter, 12),
-                    ],
-                  ),
-                ],
+              _section(
+                _digitsWidth,
+                [for (final digit in digitChars) _toEasternDigits(digit)],
+                digitChars,
               ),
+              _divider(vertical: true),
+              _section(_lettersWidth, arabicRow, englishRow),
               _divider(vertical: true),
               SizedBox(
                 width: _ksaWidth,
