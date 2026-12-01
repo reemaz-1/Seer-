@@ -48,6 +48,17 @@ class _MyComplaintDetailsPageState extends State<MyComplaintDetailsPage> {
           scrolledUnderElevation: 0,
           backgroundColor: AppColors.background,
           foregroundColor: AppColors.navy,
+          actions: [
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 16),
+              child: Center(
+                child: Text(
+                  'رقم الشكوى: ${MyComplaintsController.complaintReference(widget.complaint.orderId)}',
+                  style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ),
+          ],
         ),
         body: StreamBuilder<Complaint?>(
           stream: _stream,

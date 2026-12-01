@@ -113,6 +113,14 @@ static const _staleError = 'هذه الشكوى عولجت مسبقاً أو ل�
     return '\u2066#${short.toUpperCase()}\u2069';
   }
 
+  /// Returns the complaint number: the order number followed by -C for a
+  /// customer complaint or -P for a provider complaint.
+  static String complaintReference(String orderId, String complainantType) {
+    final short = orderId.length > 8 ? orderId.substring(0, 8) : orderId;
+    final side = complainantType == 'provider' ? 'P' : 'C';
+    return '\u2066#${short.toUpperCase()}-$side\u2069';
+  }
+
   /// Formats a price with two decimals and the currency.
   ///
   /// Parameters: [price] is the amount, or null when unknown.

@@ -323,6 +323,18 @@ class _ComplaintDetailScreenState extends State<ComplaintDetailScreen> {
               foregroundColor: Colors.white,
               elevation: 0,
               title: const Text(_title),
+              actions: [
+                if (complaint != null)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 20),
+                    child: Center(
+                      child: Text(
+                        'رقم الشكوى: ${ComplaintsController.complaintReference(complaint.orderId, complaint.complainantType)}',
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ),
+              ],
             ),
             body: body,
             // The action stays visible without scrolling.
@@ -559,7 +571,11 @@ class _StatusChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       decoration: BoxDecoration(
-        color: resolved ? _resolvedTint : _pendingTint,
+        color: !resolved
+            ? _pendingTint
+            : compensated
+            ? const Color(0xFFE3F0FD)
+            : _resolvedTint,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
@@ -567,7 +583,11 @@ class _StatusChip extends StatelessWidget {
         style: TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w700,
-          color: resolved ? AppColors.success : AppColors.primaryText,
+          color: !resolved
+              ? AppColors.primaryText
+              : compensated
+              ? const Color(0xFF1565C0)
+              : AppColors.success,
         ),
       ),
     );

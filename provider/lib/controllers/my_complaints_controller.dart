@@ -56,7 +56,14 @@ class MyComplaintsController {
   /// Returns the short order number: first 8 characters, upper case, with #.
   static String orderReference(String orderId) {
     final short = orderId.length > 8 ? orderId.substring(0, 8) : orderId;
-    return '#${short.toUpperCase()}';
+    return '\u2066#${short.toUpperCase()}\u2069';
+  }
+
+  /// Returns the complaint number: the order number followed by -P,
+  /// because a provider can make one complaint per order.
+  static String complaintReference(String orderId) {
+    final short = orderId.length > 8 ? orderId.substring(0, 8) : orderId;
+    return '\u2066#${short.toUpperCase()}-P\u2069';
   }
 
   /// Formats a price with two decimals and the currency.

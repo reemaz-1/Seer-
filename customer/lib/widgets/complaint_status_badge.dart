@@ -4,7 +4,7 @@ import '../controllers/my_complaints_controller.dart';
 import '../theme/app_colors.dart';
 
 /// A small coloured label that shows the status of a complaint:
-/// amber "under review", green "resolved", or green "compensated" when the
+/// amber "under review", green "resolved", or blue "compensated" when the
 /// admin gave a free car cleaning for it (#65).
 class ComplaintStatusBadge extends StatelessWidget {
   const ComplaintStatusBadge({
@@ -20,12 +20,21 @@ class ComplaintStatusBadge extends StatelessWidget {
   final bool compensated;
 
   static const _compensatedLabel = 'تم التعويض';
+  static const _compensatedColor = Color(0xFF1565C0);
+  static const _compensatedBackground = Color(0xFFE3F0FD);
 
   @override
   Widget build(BuildContext context) {
-    final color = resolved ? AppStatusColors.success : const Color(0xFF8A5B00);
-    final background =
-        resolved ? const Color(0xFFE6F4EA) : const Color(0xFFFFF4DB);
+    final color = !resolved
+        ? const Color(0xFF8A5B00)
+        : compensated
+        ? _compensatedColor
+        : AppStatusColors.success;
+    final background = !resolved
+        ? const Color(0xFFFFF4DB)
+        : compensated
+        ? _compensatedBackground
+        : const Color(0xFFE6F4EA);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),

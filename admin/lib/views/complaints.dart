@@ -287,7 +287,11 @@ class _StatusBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: resolved ? const Color(0xFFE6F4EA) : const Color(0xFFFFF4DB),
+        color: !resolved
+            ? const Color(0xFFFFF4DB)
+            : compensated
+            ? const Color(0xFFE3F0FD)
+            : const Color(0xFFE6F4EA),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
@@ -295,7 +299,11 @@ class _StatusBadge extends StatelessWidget {
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w700,
-          color: resolved ? AppColors.success : AppColors.primaryText,
+          color: !resolved
+              ? AppColors.primaryText
+              : compensated
+              ? const Color(0xFF1565C0)
+              : AppColors.success,
         ),
       ),
     );
