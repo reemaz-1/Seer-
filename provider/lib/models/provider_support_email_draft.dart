@@ -89,4 +89,35 @@ class ProviderSupportEmailDraft {
         .join('&');
     return Uri(scheme: 'mailto', path: recipient.trim(), query: query);
   }
+
+  /// Valid phone: digits only with country code, e.g. 966591714334.
+  static bool validPhone(String value) =>
+      RegExp(r'^\d{10,15}$').hasMatch(value.trim());
+
+  /// Builds a WhatsApp link with the message already written.
+  /// Opening WhatsApp is not the same as sending: the user taps send.
+  static Uri whatsappUri({
+    required String phone,
+    required String topic,
+    required String message,
+    String providerEmail = '',
+    String providerName = '',
+  }) {
+    if (!validPhone(phone)) {
+      throw ArgumentError.value(
+        phone,
+        'phone',
+        'Invalid support WhatsApp number',
+      );
+    }
+    final text = body(
+      topic: topic,
+      message: message,
+      providerEmail: providerEmail,
+      providerName: providerName,
+    );
+    return Uri.parse(
+      'https://wa.me/${phone.trim()}?text=${Uri.encodeComponent(text)}',
+    );
+  }
 }
